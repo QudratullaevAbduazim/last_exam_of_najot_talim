@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Mening takliflarim{% endblock %}
+{% block content %}
+<div class="container py-8">
+  <div class="page-header-row">
+    <h1>Mening takliflarim 📨</h1>
+    <a href="{% url 'projects:list' %}" class="btn btn-primary">Loyihalarni ko'rish</a>
+  </div>
+  {% if bids %}
+    <div class="card">
+      <table class="table">
+        <thead><tr><th>Loyiha</th><th>Taklif narxi</th><th>Status</th><th>Yuborilgan</th><th></th></tr></thead>
+        <tbody>
+          {% for bid in bids %}
+            <tr>
+              <td><a href="{% url 'projects:detail' pk=bid.project.pk %}" class="table-link">{{ bid.project.title }}</a></td>
+              <td>${{ bid.price }}</td>
+              <td><span class="badge {{ bid.status_badge }}">{{ bid.get_status_display }}</span></td>
+              <td>{{ bid.created_at|date:"d.m.Y" }}</td>
+              <td>
+                <a href="{% url 'projects:detail' pk=bid.project.pk %}" class="btn btn-ghost btn-xs">Ko'rish</a>
+                {% if bid.status == 'pending' %}
+                  <a href="{% url 'bids:delete' bid_pk=bid.pk %}" class="btn btn-danger btn-xs" onclick="return confirm('O\'chirasizmi?')">O'chirish</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state-lg">
+      <div class="empty-icon">📨</div>
+      <h3>Hali taklif yo'q</h3>
+      <p>Loyihalarni ko'rib, taklif yuboring!</p>
+      <a href="{% url 'projects:list' %}" class="btn btn-primary mt-3">Loyihalarni ko'rish</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

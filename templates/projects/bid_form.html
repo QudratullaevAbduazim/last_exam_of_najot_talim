@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Taklif yuborish{% endblock %}
+{% block content %}
+<div class="container py-8">
+  <div class="form-page">
+    <div class="card p-8">
+      <div class="form-page-header">
+        <h2>📨 Taklif yuborish</h2>
+        <a href="{% url 'projects:detail' pk=project.pk %}" class="btn btn-ghost btn-sm">← Orqaga</a>
+      </div>
+      <div class="status-banner status-active mt-4">📁 {{ project.title }}</div>
+      <form method="post" class="auth-form mt-4">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="form-group">
+            <label class="form-label">{{ field.label }}</label>
+            <div class="input-wrap">{{ field }}</div>
+            {% if field.errors %}<span class="field-err">{{ field.errors.0 }}</span>{% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary btn-full btn-lg">Taklif yuborish 🚀</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

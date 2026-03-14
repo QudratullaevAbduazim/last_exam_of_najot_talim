@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}{% if action == 'edit' %}Tahrirlash{% else %}Yangi loyiha{% endif %}{% endblock %}
+{% block content %}
+<div class="container py-8">
+  <div class="form-page">
+    <div class="card p-8">
+      <div class="form-page-header">
+        <h2>{% if action == 'edit' %}✏️ Loyihani tahrirlash{% else %}🚀 Yangi loyiha{% endif %}</h2>
+        <a href="{% url 'projects:list' %}" class="btn btn-ghost btn-sm">← Orqaga</a>
+      </div>
+      <form method="post" class="auth-form mt-4">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="form-group">
+            <label class="form-label">{{ field.label }}</label>
+            <div class="input-wrap">{{ field }}</div>
+            {% if field.errors %}<span class="field-err">{{ field.errors.0 }}</span>{% endif %}
+          </div>
+        {% endfor %}
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">{% if action == 'edit' %}Yangilash{% else %}Joylashtirish 🚀{% endif %}</button>
+          <a href="{% url 'projects:list' %}" class="btn btn-ghost">Bekor qilish</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

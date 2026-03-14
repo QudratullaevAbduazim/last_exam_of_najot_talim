@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Ishni topshirish{% endblock %}
+{% block content %}
+<div class="container py-8">
+  <div class="form-page">
+    <div class="card p-8">
+      <div class="form-page-header">
+        <h2>📦 Ishni topshirish</h2>
+        <a href="{% url 'contracts:detail' pk=contract.pk %}" class="btn btn-ghost btn-sm">← Orqaga</a>
+      </div>
+      <div class="status-banner status-active mt-4">📁 {{ contract.project.title }}</div>
+      <form method="post" class="auth-form mt-4">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label">Izoh (ixtiyoriy)</label>
+          <textarea name="delivery_note" class="form-input" rows="5"
+            placeholder="Nima qildingiz? Qanday topshiryapsiz? Link, eslatma yoki boshqa ma'lumot..."></textarea>
+          <span class="text-dim">Mijozga qisqacha tushuntirish yozing</span>
+        </div>
+        <div class="checklist-box">
+          <h4 class="mb-2">✅ Topshirishdan oldin tekshiring:</h4>
+          <label class="check-label"><input type="checkbox" required> Barcha talablar bajarildi</label>
+          <label class="check-label mt-2"><input type="checkbox" required> Ish sifatini tekshirdim</label>
+          <label class="check-label mt-2"><input type="checkbox" required> Mijoz bilan kelishilgan muddatda topshiryapman</label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full btn-lg">📦 Ishni topshirish</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

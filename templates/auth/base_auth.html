@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}FreelanceMarket{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/main.css' %}">
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body class="auth-body">
+
+<div class="auth-bg">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="auth-grid"></div>
+</div>
+
+<div class="auth-wrapper">
+  <div class="auth-left">
+    <a href="/" class="auth-logo">⚡ Freelance<span class="accent">Market</span></a>
+    <div class="auth-tagline">
+      <h1>O'zbekistonning eng yaxshi <span class="accent">freelance</span> platformasi</h1>
+      <p>Mijozlar va freelancerlarni bog'laydigan ishonchli maydon.</p>
+    </div>
+    <div class="auth-stats">
+      <div class="stat-item"><span class="stat-num">1,200+</span><span class="stat-lbl">Freelancerlar</span></div>
+      <div class="stat-item"><span class="stat-num">850+</span><span class="stat-lbl">Loyihalar</span></div>
+      <div class="stat-item"><span class="stat-num">98%</span><span class="stat-lbl">Mamnunlik</span></div>
+    </div>
+    <div class="auth-quote">
+      <p>"FreelanceMarket orqali 3 oyda 5 ta loyiha topib ishlashga muvaffaq bo'ldim!"</p>
+      <div class="quote-author">
+        <div class="quote-avatar">A</div>
+        <div><strong>Aziz Karimov</strong><span>Frontend Developer</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-card">
+      {% if messages %}
+        {% for msg in messages %}
+          <div class="alert alert-{{ msg.tags }} mb-3">{{ msg }}<button class="alert-close" onclick="this.parentElement.remove()">×</button></div>
+        {% endfor %}
+      {% endif %}
+      {% block auth_content %}{% endblock %}
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Mening loyihalarim{% endblock %}
+{% block content %}
+<div class="container py-8">
+  <div class="page-header-row">
+    <h1>Mening loyihalarim 💼</h1>
+    <a href="{% url 'projects:create' %}" class="btn btn-primary">+ Yangi loyiha</a>
+  </div>
+  {% if projects %}
+    <div class="card">
+      <table class="table">
+        <thead><tr><th>Loyiha</th><th>Byudjet</th><th>Muddat</th><th>Status</th><th>Takliflar</th><th></th></tr></thead>
+        <tbody>
+          {% for p in projects %}
+            <tr>
+              <td><a href="{% url 'projects:detail' pk=p.pk %}" class="table-link">{{ p.title }}</a></td>
+              <td>${{ p.budget }}</td>
+              <td>{{ p.deadline }}</td>
+              <td><span class="badge {{ p.status_badge }}">{{ p.get_status_display }}</span></td>
+              <td>{{ p.get_bid_count }}</td>
+              <td>
+                <a href="{% url 'projects:detail' pk=p.pk %}" class="btn btn-ghost btn-xs">Ko'rish</a>
+                {% if p.status == 'open' %}<a href="{% url 'projects:edit' pk=p.pk %}" class="btn btn-outline btn-xs">Tahrirlash</a>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state-lg">
+      <div class="empty-icon">📂</div>
+      <h3>Hali loyiha yo'q</h3>
+      <p>Birinchi loyihangizni yarating!</p>
+      <a href="{% url 'projects:create' %}" class="btn btn-primary mt-3">Loyiha yaratish</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Shartnoma{% endblock %}
+{% block content %}
+<div class="container py-8">
+  <div class="form-page">
+    <div class="card p-8">
+      <div class="form-page-header">
+        <h2>📄 Shartnoma</h2>
+        <a href="{% url 'contracts:my_contracts' %}" class="btn btn-ghost btn-sm">← Orqaga</a>
+      </div>
+
+      <div class="status-banner status-{{ contract.status }} mt-4">
+        {% if contract.status == 'active' %}⚡ Faol — Ish bajarilmoqda
+        {% elif contract.status == 'delivered' %}📦 Freelancer ishni topshirdi — Mijoz tekshirmoqda
+        {% elif contract.status == 'finished' %}✅ Tugallangan
+        {% else %}❌ Bekor qilingan{% endif %}
+      </div>
+
+      <div class="info-grid mt-4">
+        <div class="info-item"><span class="info-lbl">Loyiha</span><a href="{% url 'projects:detail' pk=contract.project.pk %}" class="link-a">{{ contract.project.title }}</a></div>
+        <div class="info-item"><span class="info-lbl">Kelishilgan narx</span><span class="accent">${{ contract.agreed_price }}</span></div>
+        <div class="info-item"><span class="info-lbl">Mijoz</span><span>{{ contract.client.username }}</span></div>
+        <div class="info-item"><span class="info-lbl">Freelancer</span><span>{{ contract.freelancer.username }}</span></div>
+        <div class="info-item"><span class="info-lbl">Boshlangan</span><span>{{ contract.created_at|date:"d.m.Y H:i" }}</span></div>
+        {% if contract.delivered_at %}<div class="info-item"><span class="info-lbl">Topshirilgan</span><span>{{ contract.delivered_at|date:"d.m.Y H:i" }}</span></div>{% endif %}
+        {% if contract.finished_at %}<div class="info-item"><span class="info-lbl">Tugallangan</span><span>{{ contract.finished_at|date:"d.m.Y H:i" }}</span></div>{% endif %}
+      </div>
+
+      {% if contract.delivery_note %}
+        <div class="delivery-note mt-4">
+          <h4>📝 Freelancer izohi</h4>
+          <p class="text-muted mt-2">{{ contract.delivery_note }}</p>
+        </div>
+      {% endif %}
+
+      {% if contract.status == 'active' and user == contract.freelancer %}
+        <div class="action-section mt-6">
+          <h4>📦 Ishni topshirish</h4>
+          <p class="text-muted mt-1">Ish tayyor bo'lgach mijozga topshiring.</p>
+          <a href="{% url 'contracts:deliver' pk=contract.pk %}" class="btn btn-primary mt-3">📦 Ishni topshirish</a>
+        </div>
+      {% endif %}
+
+      {% if contract.status == 'delivered' and user == contract.freelancer %}
+        <div class="action-section mt-6" style="background:var(--warning-l);border:1px solid rgba(245,166,35,.2);border-radius:var(--r-sm);padding:20px">
+          <h4 style="color:var(--warning)">⏳ Mijoz tekshirmoqda...</h4>
+          <p class="text-muted mt-1">Ishingiz topshirildi. Mijoz ko'rib chiqib qabul qiladi yoki qaytaradi.</p>
+        </div>
+      {% endif %}
+
+      {% if contract.status == 'delivered' and user == contract.client %}
+        <div class="action-section mt-6">
+          <h4>📦 Freelancer ishni topshirdi</h4>
+          <p class="text-muted mt-1">Ishni ko'rib chiqdingizmi? Qabul qiling yoki qayta ishlash uchun qaytaring.</p>
+          <div class="action-btns mt-3">
+            <a href="{% url 'contracts:accept_delivery' pk=contract.pk %}" class="btn btn-success" onclick="return confirm('Ishni qabul qilasizmi?')">✅ Qabul qilish</a>
+            <a href="{% url 'contracts:reject_delivery' pk=contract.pk %}" class="btn btn-danger" onclick="return confirm('Ishni qaytarasizmi?')">🔄 Qaytarish</a>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if contract.status == 'active' and user == contract.client %}
+        <div class="mt-4" style="border-top:1px solid var(--border);padding-top:20px">
+          <p class="text-dim">Yoki loyihani to'g'ridan-to'g'ri tugatish:</p>
+          <a href="{% url 'contracts:finish' pk=contract.pk %}" class="btn btn-outline btn-sm mt-2" onclick="return confirm('Loyihani tugallanqan deb belgilaysizmi?')">Loyihani tugatish</a>
+        </div>
+      {% endif %}
+
+      {% if contract.status == 'finished' %}
+        {% if has_review %}
+          <div class="review-done mt-6">
+            <h4>⭐ Berilgan baho</h4>
+            <div class="stars-lg mt-2">{{ contract.review.stars }}</div>
+            <p class="text-muted mt-2">{{ contract.review.comment }}</p>
+          </div>
+        {% elif user == contract.client %}
+          <div class="action-section mt-6">
+            <h4>⭐ Freelancerga baho bering</h4>
+            <a href="{% url 'reviews:create' contract_pk=contract.pk %}" class="btn btn-primary mt-3">⭐ Baho berish</a>
+          </div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

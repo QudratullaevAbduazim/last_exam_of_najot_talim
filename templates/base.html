@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}FreelanceMarket{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/main.css' %}">
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container nav-inner">
+    <a href="/" class="logo">⚡ Freelance<span class="accent">Market</span></a>
+    <div class="nav-links">
+      <a href="{% url 'projects:list' %}" class="nav-link">Loyihalar</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'projects:my_projects' %}" class="nav-link">
+          {% if user.is_client %}Loyihalarim{% else %}Takliflarim{% endif %}
+        </a>
+        <a href="{% url 'contracts:my_contracts' %}" class="nav-link">Shartnomalar</a>
+
+      {% endif %}
+    </div>
+    <div class="nav-actions">
+      {% if user.is_authenticated %}
+        {% if user.is_client %}
+          <a href="{% url 'projects:create' %}" class="btn btn-primary btn-sm">+ Loyiha</a>
+        {% endif %}
+        <div class="user-menu">
+          <button class="user-btn" id="userMenuBtn">
+            <img src="{{ user.avatar_url }}" alt="" class="user-avatar-sm">
+            <span>{{ user.username }}</span>
+            <span class="chevron">▾</span>
+          </button>
+          <div class="user-dropdown" id="userDropdown">
+            <a href="{% url 'users:profile' %}" class="dropdown-item">👤 Profilim</a>
+            <a href="{% url 'users:profile_edit' %}" class="dropdown-item">✏️ Tahrirlash</a>
+            <a href="{% url 'users:change_password' %}" class="dropdown-item">🔐 Parol o'zgartirish</a>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-divider"></div>
+            <a href="{% url 'users:logout' %}" class="dropdown-item danger">🚪 Chiqish</a>
+          </div>
+        </div>
+      {% else %}
+        <a href="{% url 'users:login' %}" class="btn btn-ghost btn-sm">Kirish</a>
+        <a href="{% url 'users:register' %}" class="btn btn-primary btn-sm">Ro'yxat</a>
+      {% endif %}
+    </div>
+    <button class="burger" id="burgerBtn"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="{% url 'projects:list' %}">Loyihalar</a>
+  {% if user.is_authenticated %}
+    <a href="{% url 'projects:my_projects' %}">Loyihalarim</a>
+    <a href="{% url 'contracts:my_contracts' %}">Shartnomalar</a>
+    <a href="{% url 'users:profile' %}">Profil</a>
+    <a href="{% url 'users:logout' %}">Chiqish</a>
+  {% else %}
+    <a href="{% url 'users:login' %}">Kirish</a>
+    <a href="{% url 'users:register' %}">Ro'yxatdan o'tish</a>
+  {% endif %}
+</div>
+
+{% if messages %}
+<div class="messages-container">
+  {% for msg in messages %}
+  <div class="alert alert-{{ msg.tags }}">
+    {{ msg }}
+    <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<main class="main-content">{% block content %}{% endblock %}</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <span class="logo">⚡ FreelanceMarket</span>
+    <span class="footer-copy">© 2024 FreelanceMarket</span>
+    <div class="footer-links">
+      <a href="#">Yordam</a><a href="#">Shartlar</a>
+    </div>
+  </div>
+</footer>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

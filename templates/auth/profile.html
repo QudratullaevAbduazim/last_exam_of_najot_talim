@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile_user.username }}{% endblock %}
+{% block content %}
+<div class="container py-8">
+  <div class="profile-layout">
+    <div class="profile-sidebar">
+      <div class="card p-6 text-center">
+        <div class="avatar-wrap">
+          <img src="{{ profile_user.avatar_url }}" alt="" class="profile-avatar">
+          {% if request.user == profile_user %}<a href="{% url 'users:profile_edit' %}" class="avatar-edit">✏️</a>{% endif %}
+        </div>
+        <h2 class="profile-name">{{ profile_user.username }}</h2>
+        <span class="role-badge role-{{ profile_user.role }}">
+          {% if profile_user.is_client %}💼 Mijoz{% else %}💻 Freelancer{% endif %}
+        </span>
+        {% if profile_user.bio %}<p class="profile-bio">{{ profile_user.bio }}</p>{% endif %}
+        {% if profile_user.phone %}<p class="profile-meta">📱 {{ profile_user.phone }}</p>{% endif %}
+        <p class="profile-meta">📧 {{ profile_user.email }}</p>
+        <p class="profile-meta text-dim">📅 {{ profile_user.created_at|date:"d.m.Y" }}</p>
+        {% if request.user == profile_user %}
+          <a href="{% url 'users:profile_edit' %}" class="btn btn-outline btn-full mt-3">Profilni tahrirlash</a>
+          <a href="{% url 'users:change_password' %}" class="btn btn-ghost btn-full mt-2">🔐 Parol o'zgartirish</a>
+        {% endif %}
+      </div>
+      <div class="card p-4 mt-3">
+        {% if profile_user.is_client %}
+          <div class="stat-row"><span>Jami loyihalar</span><strong>{{ total_projects }}</strong></div>
+          <div class="stat-row"><span>Tugallangan</span><strong class="text-success">{{ completed_projects }}</strong></div>
+        {% else %}
+          <div class="stat-row"><span>Yuborilgan takliflar</span><strong>{{ total_bids }}</strong></div>
+          <div class="stat-row"><span>Qabul qilingan</span><strong class="text-success">{{ won_bids }}</strong></div>
+          {% if avg_rating %}<div class="stat-row"><span>O'rtacha baho</span><strong>⭐ {{ avg_rating }}</strong></div>{% endif %}
+        {% endif %}
+      </div>
+    </div>
+    <div class="profile-main card p-6">
+      {% if profile_user.is_client %}
+        <h3 class="section-title">So'nggi loyihalar</h3>
+        {% if projects %}
+          {% for p in projects %}
+            <a href="{% url 'projects:detail' pk=p.pk %}" class="project-row">
+              <div><strong>{{ p.title }}</strong> <span class="badge {{ p.status_badge }}">{{ p.get_status_display }}</span></div>
+              <div class="row-meta"><span>${{ p.budget }}</span><span>{{ p.created_at|date:"d.m.Y" }}</span></div>
+            </a>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state"><p>Hali loyiha yo'q</p>{% if request.user == profile_user %}<a href="{% url 'projects:create' %}" class="btn btn-primary btn-sm mt-2">Loyiha yaratish</a>{% endif %}</div>
+        {% endif %}
+      {% else %}
+        {% if reviews %}
+          <h3 class="section-title">Baholar</h3>
+          {% for r in reviews %}
+            <div class="review-card">
+              <div class="review-top"><span class="stars">{{ r.stars }}</span><span class="text-dim">{{ r.created_at|date:"d.m.Y" }}</span></div>
+              <p class="review-comment">{{ r.comment }}</p>
+              <small class="text-dim">📁 {{ r.contract.project.title }}</small>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state"><p>Hali baho yo'q</p></div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

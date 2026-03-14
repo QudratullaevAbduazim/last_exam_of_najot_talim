@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Loyihalar{% endblock %}
+{% block content %}
+<div class="container py-8">
+  <div class="page-hero">
+    <h1>Loyihalar <span class="accent">marketplace</span></h1>
+    <p>O'zingizga mos loyihani toping</p>
+  </div>
+  <form method="get" class="search-bar">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" name="q" value="{{ q }}" placeholder="Loyiha nomi bo'yicha qidirish..." class="search-input">
+    </div>
+    <input type="number" name="min_budget" value="{{ min_budget }}" placeholder="Min $" class="filter-inp">
+    <input type="number" name="max_budget" value="{{ max_budget }}" placeholder="Max $" class="filter-inp">
+    <button type="submit" class="btn btn-primary">Qidirish</button>
+    {% if q or min_budget or max_budget %}
+      <a href="{% url 'projects:list' %}" class="btn btn-ghost">✕ Tozalash</a>
+    {% endif %}
+  </form>
+  <p class="results-info">{{ projects.paginator.count }} ta loyiha topildi</p>
+  {% if projects %}
+    <div class="projects-grid">
+      {% for p in projects %}
+        <a href="{% url 'projects:detail' pk=p.pk %}" class="project-card">
+          <div class="project-card-top">
+            <span class="badge badge-success">{{ p.get_status_display }}</span>
+            <span class="text-dim">{{ p.created_at|date:"d.m" }}</span>
+          </div>
+          <h3 class="project-card-title">{{ p.title }}</h3>
+          <p class="project-card-desc">{{ p.description|truncatechars:100 }}</p>
+          <div class="project-card-footer">
+            <div><span class="budget-lbl">Byudjet</span><strong class="budget-val">${{ p.budget }}</strong></div>
+            <div class="text-right">
+              <div class="text-dim">💬 {{ p.get_bid_count }} taklif</div>
+              <div class="text-dim">📅 {{ p.deadline }}</div>
+            </div>
+          </div>
+          <div class="project-client">
+            <img src="{{ p.client.avatar_url }}" alt="" class="avatar-xs">
+            <span class="text-dim">{{ p.client.username }}</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+    {% if projects.has_other_pages %}
+      <div class="pagination">
+        {% if projects.has_previous %}
+          <a href="?page={{ projects.previous_page_number }}&q={{ q }}&min_budget={{ min_budget }}&max_budget={{ max_budget }}" class="page-btn">← Oldingi</a>
+        {% endif %}
+        {% for num in projects.paginator.page_range %}
+          {% if projects.number == num %}
+            <span class="page-btn active">{{ num }}</span>
+          {% elif num > projects.number|add:'-3' and num < projects.number|add:'3' %}
+            <a href="?page={{ num }}&q={{ q }}&min_budget={{ min_budget }}&max_budget={{ max_budget }}" class="page-btn">{{ num }}</a>
+          {% endif %}
+        {% endfor %}
+        {% if projects.has_next %}
+          <a href="?page={{ projects.next_page_number }}&q={{ q }}&min_budget={{ min_budget }}&max_budget={{ max_budget }}" class="page-btn">Keyingi →</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="empty-state-lg">
+      <div class="empty-icon">🔍</div>
+      <h3>Loyiha topilmadi</h3>
+      <p>Boshqa kalit so'z bilan qidiring</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

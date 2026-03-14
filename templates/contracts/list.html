@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Shartnomalar{% endblock %}
+{% block content %}
+<div class="container py-8">
+  <h1 class="page-title">Shartnomalar 📄</h1>
+  {% if contracts %}
+    <div class="contracts-grid">
+      {% for c in contracts %}
+        <a href="{% url 'contracts:detail' pk=c.pk %}" class="card contract-card p-6">
+          <div class="contract-top">
+            <span class="badge {% if c.status == 'active' %}badge-warning{% elif c.status == 'finished' %}badge-success{% else %}badge-danger{% endif %}">{{ c.get_status_display }}</span>
+            <span class="text-dim">{{ c.created_at|date:"d.m.Y" }}</span>
+          </div>
+          <h3 class="mt-2">{{ c.project.title }}</h3>
+          <p class="text-muted mt-1">
+            {% if user.is_client %}💻 {{ c.freelancer.username }}{% else %}💼 {{ c.client.username }}{% endif %}
+          </p>
+          <p class="accent mt-2"><strong>${{ c.agreed_price }}</strong></p>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state-lg">
+      <div class="empty-icon">📄</div>
+      <h3>Hali shartnoma yo'q</h3>
+      <p>Shartnoma yaratish uchun loyihaga taklif qabul qilinishi kerak.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

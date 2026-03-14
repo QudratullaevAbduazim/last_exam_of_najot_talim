@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}{{ project.title }}{% endblock %}
+{% block content %}
+<div class="container py-8">
+  <div class="detail-layout">
+    <div class="detail-main">
+      <div class="card p-8">
+        <div class="detail-head">
+          <div>
+            <span class="badge {{ project.status_badge }}">{{ project.get_status_display }}</span>
+            <h1 class="detail-title">{{ project.title }}</h1>
+          </div>
+          {% if user.is_authenticated and user == project.client and project.status == 'open' %}
+            <div class="detail-actions">
+              <a href="{% url 'projects:edit' pk=project.pk %}" class="btn btn-outline btn-sm">✏️ Tahrirlash</a>
+              <a href="{% url 'projects:cancel' pk=project.pk %}" class="btn btn-danger btn-sm" onclick="return confirm('Bekor qilasizmi?')">✕ Bekor</a>
+            </div>
+          {% endif %}
+        </div>
+        <div class="meta-bar">
+          <div class="meta-item"><span class="meta-lbl">Byudjet</span><strong class="accent">${{ project.budget }}</strong></div>
+          <div class="meta-item"><span class="meta-lbl">Muddat</span><strong>{{ project.deadline }}</strong></div>
+          <div class="meta-item"><span class="meta-lbl">Takliflar</span><strong>{{ project.get_bid_count }} ta</strong></div>
+          <div class="meta-item"><span class="meta-lbl">Joylangan</span><strong>{{ project.created_at|date:"d.m.Y" }}</strong></div>
+        </div>
+        <h3 class="section-title mt-4">Tavsif</h3>
+        <p class="text-muted">{{ project.description|linebreaks }}</p>
+      </div>
+
+      {% if user.is_authenticated and user.is_freelancer and project.status == 'open' %}
+        {% if user_bid %}
+          <div class="bid-sent card p-6 mt-4">
+            <div class="bid-sent-icon">✅</div>
+            <h3>Taklifingiz yuborilgan</h3>
+            <div class="bid-sent-meta">
+              <span>Narx: <strong>${{ user_bid.price }}</strong></span>
+              <span class="badge {{ user_bid.status_badge }}">{{ user_bid.get_status_display }}</span>
+            </div>
+            <p class="text-muted">{{ user_bid.message }}</p>
+            {% if user_bid.status == 'pending' %}
+              <a href="{% url 'bids:delete' bid_pk=user_bid.pk %}" class="btn btn-danger btn-sm" onclick="return confirm('Taklifni o\'chirasizmi?')">Taklifni qaytarib olish</a>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="card p-6 mt-4">
+            <h3 class="section-title">📨 Taklif yuborish</h3>
+            <form method="post" action="{% url 'bids:create' project_pk=project.pk %}" class="auth-form mt-3">
+              {% csrf_token %}
+              <div class="form-group">
+                <label class="form-label">Narxingiz ($)</label>
+                <div class="input-wrap"><span class="inp-icon">💰</span><input type="number" name="price" class="form-input" placeholder="0.00" min="1" required></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Xabar</label>
+                <textarea name="message" class="form-input" rows="3" placeholder="O'zingiz haqida va loyihani qanday bajarishingiz..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">Taklif yuborish 🚀</button>
+            </form>
+          </div>
+        {% endif %}
+      {% elif not user.is_authenticated %}
+        <div class="card p-6 mt-4 text-center">
+          <p class="text-muted mb-3">Taklif yuborish uchun tizimga kiring</p>
+          <a href="{% url 'users:login' %}?next={{ request.path }}" class="btn btn-primary">Kirish</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="detail-sidebar">
+      <div class="card p-5">
+        <h4 class="section-title">Mijoz</h4>
+        <a href="{% url 'users:profile_detail' username=project.client.username %}" class="client-link">
+          <img src="{{ project.client.avatar_url }}" alt="" class="avatar-md">
+          <div><strong>{{ project.client.username }}</strong><small class="text-dim">💼 Mijoz</small></div>
+        </a>
+        {% if project.client.bio %}<p class="text-dim mt-2" style="font-size:.8rem">{{ project.client.bio|truncatechars:80 }}</p>{% endif %}
+      </div>
+
+      {% if user.is_authenticated and user == project.client %}
+        <div class="card p-5 mt-3">
+          <h4 class="section-title">Takliflar ({{ bids.count }})</h4>
+          {% if bids %}
+            {% for bid in bids %}
+              <div class="bid-item">
+                <div class="bid-item-top">
+                  <a href="{% url 'users:profile_detail' username=bid.freelancer.username %}" class="client-link">
+                    <img src="{{ bid.freelancer.avatar_url }}" alt="" class="avatar-xs">
+                    <strong>{{ bid.freelancer.username }}</strong>
+                  </a>
+                  <span class="badge {{ bid.status_badge }}">{{ bid.get_status_display }}</span>
+                </div>
+                <div class="bid-price">${{ bid.price }}</div>
+                <p class="text-dim" style="font-size:.8rem">{{ bid.message|truncatechars:80 }}</p>
+                {% if project.status == 'open' and bid.status == 'pending' %}
+                  <a href="{% url 'bids:accept' bid_pk=bid.pk %}" class="btn btn-success btn-sm btn-full mt-2" onclick="return confirm('{{ bid.freelancer.username }}ni tanlaysizmi?')">✓ Tanlash</a>
+                {% endif %}
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-dim text-center">Hali taklif yo'q</p>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

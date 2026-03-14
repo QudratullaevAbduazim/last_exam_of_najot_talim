@@ -1,0 +1,45 @@
+{% extends 'auth/base_auth.html' %}
+{% block title %}Kirish{% endblock %}
+{% block auth_content %}
+<div class="auth-header">
+  <h2>Xush kelibsiz! 👋</h2>
+  <p>Akkauntingizga kiring</p>
+</div>
+<form method="post" class="auth-form" novalidate>
+  {% csrf_token %}
+  <div class="form-group">
+    <label class="form-label">Username / Email / Telefon</label>
+    <div class="input-wrap">
+      <span class="inp-icon">👤</span>
+      {{ form.identifier }}
+    </div>
+    {% if form.identifier.errors %}<span class="field-err">{{ form.identifier.errors.0 }}</span>{% endif %}
+  </div>
+  <div class="form-group">
+    <label class="form-label">Parol</label>
+    <div class="input-wrap">
+      <span class="inp-icon">🔒</span>
+      {{ form.password }}
+      <button type="button" class="eye-btn" onclick="togglePwd(this)">👁</button>
+    </div>
+    {% if form.password.errors %}<span class="field-err">{{ form.password.errors.0 }}</span>{% endif %}
+  </div>
+  {% if form.non_field_errors %}
+    <div class="form-err-box">{% for e in form.non_field_errors %}⚠️ {{ e }}{% endfor %}</div>
+  {% endif %}
+  <div class="form-row-between">
+    <label class="check-label">
+      <input type="checkbox" name="remember_me"> Meni eslab qol
+    </label>
+    <a href="{% url 'users:forgot_password' %}" class="link-a">Parolni unutdingizmi?</a>
+  </div>
+  <button type="submit" class="btn btn-primary btn-full btn-lg">Kirish →</button>
+</form>
+<div class="auth-divider"><span>yoki</span></div>
+<p class="auth-bottom">Akkaunt yo'qmi? <a href="{% url 'users:register' %}" class="link-a">Ro'yxatdan o'ting</a></p>
+<div class="login-methods">
+  <span class="method-badge">👤 Username</span>
+  <span class="method-badge">📧 Email</span>
+  <span class="method-badge">📱 Telefon</span>
+</div>
+{% endblock %}
